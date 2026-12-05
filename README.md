@@ -15,6 +15,10 @@
 > [!NOTE]
 > 当前版本 **`alpha_1.0.0`** 为首个公开预览版（Pre-release），核心功能已完整可用并持续打磨。欢迎通过 Issues 与 Discussions 反馈体验、教务导入样本与改进建议。
 
+<p align="center">
+  <img src="docs/assets/hero-overview.png" alt="Classpane（课窗）Windows 11 液态玻璃校园工作台总览" width="100%" />
+</p>
+
 ---
 
 ## 核心亮点
@@ -35,6 +39,30 @@
    - 原生 C++/WinRT 调用本机 `Windows.Media.Ocr (zh-Hans-CN)`，配合 2D 空间网格重构识别课表截图；同时支持 `.ics`（含 UTC `Z` 与 `RRULE`）/ `.xlsx`（含合并单元格跨节解析）/ `.csv` / `.html` / `.json` / `.wakeup_schedule` / 剪贴板文本识别与导入校对预览。
    - 完整周课表支持连接分量重叠分列排布（任意部分或全重叠课程互不遮挡）与空闲周末自动收窄；支持一键导出标准 iCalendar (`.ics`) 与全量 JSON 数据备份/恢复。
    - 便签内置离线中文时间与意图解析引擎：输入「今天下午去图书馆」自动建议迁移至待办，输入「下午补高数」自动匹配已有课程并建议加入临时课表。
+
+---
+
+## 界面预览
+
+### 编辑式主页与情境舞台
+<p align="center">
+  <img src="docs/assets/feature-editorial-home.png" alt="编辑式主页与 6 模式自适应情境舞台" width="100%" />
+</p>
+
+### 完整周课表 · 离线 OCR 与多格式导入
+<p align="center">
+  <img src="docs/assets/feature-timetable-import.png" alt="完整周课表重叠分列与离线 OCR 多格式导入" width="100%" />
+</p>
+
+### 待办工作台 × 智能便签跨模块联动
+<p align="center">
+  <img src="docs/assets/feature-notes-todo.png" alt="待办工作台与离线中文便签 NLU 联动" width="100%" />
+</p>
+
+### 昼夜液态玻璃自适应 · 原生 C++ 提醒守护
+<p align="center">
+  <img src="docs/assets/feature-themes-native.png" alt="Obsidian 曜石暗色与 Ivory 晨曦浅色对比及 Windows 11 原生 Toast 通知" width="100%" />
+</p>
 
 ---
 
