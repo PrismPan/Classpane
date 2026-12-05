@@ -1,0 +1,41 @@
+# Build outputs
+bin/
+obj/
+out/
+publish/
+release-dist/
+release-artifacts/
+native/build/
+native/third_party/
+ui/node_modules/
+ui/dist/
+*.tsbuildinfo
+*.nupkg
+
+# Local env overrides
+.env
+.env.local
+.env.*.local
+
+# IDE & Editor
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Local runtime data & temporary verification files
+*.db
+*.db-shm
+*.db-wal
+*.log
+temp/
+tmp/
+TestResults/
+coverage/
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store

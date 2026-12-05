@@ -1,0 +1,99 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'alpha_*'
+      - 'beta_*'
+      - 'rc_*'
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version label (e.g. alpha_1.0.0)'
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows-x64:
+    name: Build & Publish Windows x64 Portable Release
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Resolve release metadata
+        id: meta
+        run: |
+          $ver = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.version }}" } else { "${{ github.ref_name }}" }
+          $isPre = if ($ver -match "(?i)(alpha|beta|rc)") { "true" } else { "false" }
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          "prerelease=$isPre" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          Write-Host "Release version: $ver (prerelease=$isPre)"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: ui/pnpm-lock.yaml
+
+      - name: Install UI dependencies
+        run: pnpm --dir ui install --frozen-lockfile
+
+      - name: Run Vitest unit tests
+        run: pnpm --dir ui run test
+
+      - name: Build React UI bundle
+        env:
+          VITE_APP_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: pnpm --dir ui run build
+
+      - name: Cache Microsoft.Web.WebView2 SDK
+        uses: actions/cache@v4
+        with:
+          path: native/third_party/webview2
+          key: webview2-sdk-1.0.3179.45-win-x64
+
+      - name: Build Native C++20 Host
+        run: .\scripts\build-native.ps1 -SkipUiBuild -SkipTests
+
+      - name: Package portable ZIP & SHA256SUMS
+        run: .\scripts\package-release.ps1 -SkipBuild -Version "${{ steps.meta.outputs.version }}"
+
+      - name: Upload workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Classpane-${{ steps.meta.outputs.version }}-win-x64
+          path: |
+            release-dist/Classpane-${{ steps.meta.outputs.version }}-win-x64-portable.zip
+            release-dist/SHA256SUMS.txt
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: Classpane ${{ steps.meta.outputs.version }}
+          prerelease: ${{ steps.meta.outputs.prerelease == 'true' }}
+          generate_release_notes: true
+          body: |
+            ## Classpane ${{ steps.meta.outputs.version }}（Windows x64 便携版）
+
+            - 下载 `Classpane-${{ steps.meta.outputs.version }}-win-x64-portable.zip` 解压后运行 `Classpane.exe` 即可使用。
+            - 建议核对 `SHA256SUMS.txt` 校验和。
+            - **SmartScreen 提示说明**：当前开源预发布包暂未包含商业代码签名证书，首次启动如遇 Windows Defender SmartScreen 拦截提示，确认校验和无误后点击「更多信息 → 仍要运行」即可。
+            - 若纯净 Windows 系统提示缺少 `VCRUNTIME140.dll`，请安装 [Microsoft Visual C++ 2015–2022 Redistributable (x64)](https://learn.microsoft.com/en-us/cpp/windows/latest-supported-vc-redist)。
+          files: |
+            release-dist/Classpane-${{ steps.meta.outputs.version }}-win-x64-portable.zip
+            release-dist/SHA256SUMS.txt

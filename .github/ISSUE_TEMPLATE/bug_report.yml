@@ -1,0 +1,60 @@
+name: Bug 反馈
+description: 报告程序崩溃、界面显示异常、课表导入失败或通知异常等问题
+title: "[Bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: 感谢反馈！请尽量补充复现步骤与系统环境，切勿直接上传含个人姓名/学号的原始课表文件。
+  - type: input
+    id: version
+    attributes:
+      label: Classpane 版本
+      description: 可在「关于软件」页顶部查看
+      placeholder: alpha_1.0.0
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Windows 版本
+      description: 例如 Windows 11 24H2 (x64) / Windows 10 22H2
+      placeholder: Windows 11 24H2 (x64)
+    validations:
+      required: true
+  - type: dropdown
+    id: visual-tier
+    attributes:
+      label: 当前视觉画质档位
+      options:
+        - 极致琉璃（Acrylic）
+        - 均衡流畅（Mica Alt）
+        - 轻享省电
+        - 极速无动效
+        - 不确定
+    validations:
+      required: false
+  - type: textarea
+    id: repro
+    attributes:
+      label: 复现步骤
+      placeholder: |
+        1. 打开 ...
+        2. 点击 ...
+        3. 出现 ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 预期行为与实际现象
+      placeholder: 描述你期望看到的结果以及实际发生的异常
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: 截图或补充说明（可选）
+      description: 可直接粘贴截图（请注意打码个人隐私信息）
+    validations:
+      required: false

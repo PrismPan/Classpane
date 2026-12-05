@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - release
+  pull_request:
+    branches:
+      - main
+      - release
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Windows x64 UI Test & Native C++20 Build
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: ui/pnpm-lock.yaml
+
+      - name: Install UI dependencies
+        run: pnpm --dir ui install --frozen-lockfile
+
+      - name: Run Vitest unit tests
+        run: pnpm --dir ui run test
+
+      - name: Build React UI bundle
+        env:
+          VITE_APP_REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+        run: pnpm --dir ui run build
+
+      - name: Cache Microsoft.Web.WebView2 SDK
+        uses: actions/cache@v4
+        with:
+          path: native/third_party/webview2
+          key: webview2-sdk-1.0.3179.45-win-x64
+
+      - name: Build Native C++20 Host (Classpane.exe)
+        run: .\scripts\build-native.ps1 -SkipUiBuild -SkipTests

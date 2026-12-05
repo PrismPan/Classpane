@@ -1,0 +1,26 @@
+name: 功能建议 / 教务导入适配
+description: 提出新功能构想、体验优化建议或申请支持特定高校教务课表格式
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: 使用场景与痛点
+      description: 描述你希望解决什么问题，或说明对应教务系统名称（如正方、青果、强智等）
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: 期望的实现方式
+      description: 描述理想的交互方式或效果
+    validations:
+      required: true
+  - type: textarea
+    id: sample
+    attributes:
+      label: 补充参考 / 脱敏样本（可选）
+      description: 若涉及课表导入适配，可粘贴脱敏后的表头/文本片段（请务必隐藏姓名与学号）
+    validations:
+      required: false
