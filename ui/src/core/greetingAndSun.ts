@@ -40,11 +40,25 @@ export function parseHMToMinutes(hm: string, fallback: number): number {
  * Offline NOAA solar position approximation for local sunrise & sunset.
  * Accurate to within ~2 minutes across China / mid-latitudes with zero network needed.
  */
-export function computeSunTimes(date: Date, latitude: number, longitude: number): SunTimes {
+export function computeSunTimes(
+  date: Date,
+  latitude: number,
+  longitude: number,
+  tzOffsetHoursOverride?: number
+): SunTimes {
   const startOfYear = new Date(date.getFullYear(), 0, 0);
   const dayOfYear = Math.floor((date.getTime() - startOfYear.getTime()) / 86400000);
   const rad = Math.PI / 180;
-  const tzOffsetHours = -date.getTimezoneOffset() / 60;
+  const osTzHours = -date.getTimezoneOffset() / 60;
+  const approxLonTzHours = Math.round(longitude / 15);
+  // Respect the OS civil timezone when it aligns with the city's longitude (e.g. China UTC+8 across 73°E..135°E),
+  // and fall back to the city's approximate solar timezone if OS timezone is far away (e.g. UTC CI runners).
+  const tzOffsetHours =
+    typeof tzOffsetHoursOverride === 'number'
+      ? tzOffsetHoursOverride
+      : Math.abs(osTzHours - approxLonTzHours) <= 3.5
+        ? osTzHours
+        : approxLonTzHours;
 
   // Fractional year (radians)
   const gamma = ((2 * Math.PI) / 365) * (dayOfYear - 1);
